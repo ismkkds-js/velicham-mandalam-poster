@@ -33,8 +33,8 @@
     <form id="form" autocomplete="off">
       <label for="name">Mandalam name, in Malayalam (top of poster)</label>
       <input id="name" placeholder="മണ്ഡലത്തിന്റെ പേര്">
-      <label for="org">Mandalam name after ISM (Malayalam or English)</label>
-      <input id="org" placeholder="Name shown at the bottom">
+      <label for="org">Mandalam name only, without ISM (Malayalam or English)</label>
+      <input id="org" placeholder="For example: City South">
       <div class="row">
         <div><label for="date">Date</label><input id="date" type="date"></div>
         <div><label for="time">Time</label><input id="time" type="time"></div>
@@ -110,6 +110,7 @@ function shape(c,d,colour){c.fillStyle=colour;c.fill(new Path2D(d))}
 function values(){
   const v={};
   for(const id of ["name","org","date","time","venue","place"]) v[id]=$(id).value.trim().replace(/\s+/g," ");
+  v.org=v.org.replace(/^(?:(?:I[\s.]*S[\s.]*M(?![A-Za-z])|ഐ[\s.]*എസ്[\s.\u200c]*എം)[\s.,:|\-–]*)+/i,"");
   return v;
 }
 function when(v){
