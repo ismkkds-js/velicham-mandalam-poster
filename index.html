@@ -50,6 +50,7 @@
       <button id="download" disabled>Download poster</button>
       <button id="share" class="second" disabled hidden>Share to WhatsApp</button>
     </div>
+    <p>A copy of your poster is saved.</p>
     <p id="status" role="status"></p>
   </section>
   <section class="preview"><canvas id="poster" width="1413" height="2000" aria-label="Poster preview"></canvas></section>
@@ -196,15 +197,23 @@ function exportFile(){
   const c=document.createElement("canvas"); draw(c,2);
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(new File([b],`Velicham_${$("date").value}.jpg`,{type:"image/jpeg"})):no(new Error("no image")),"image/jpeg",.93));
 }
+// sends the organiser a copy of each poster that is downloaded or shared (the page says so under the buttons)
+const SAVE_URL="https://script.google.com/macros/s/AKfycbz0hAzYqcu2RCb8G4U4eHw-OAUZzFwq2Y5PD22qXcpygn3LbztW_QZmh-4bQoZ_4xLc/exec";
+function saveCopy(file,action){
+  const reader=new FileReader();
+  reader.onload=()=>{fetch(SAVE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
+    body:JSON.stringify({...values(),theme:theme.label,action,image:reader.result.split(",")[1]})}).catch(()=>{})};
+  reader.readAsDataURL(file);
+}
 $("download").onclick=async()=>{
   try{
     const f=await exportFile(), a=document.createElement("a");
-    a.href=URL.createObjectURL(f); a.download=f.name; document.body.append(a); a.click(); a.remove();
+    saveCopy(f,"download"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }catch(e){$("status").textContent="Could not make the image. Try another browser, such as Chrome."}
 };
 $("share").onclick=async()=>{
-  try{await navigator.share({files:[await exportFile()]})}
+  try{const f=await exportFile(); await navigator.share({files:[f]}); saveCopy(f,"share")}
   catch(e){if(e.name!=="AbortError")$("status").textContent="Sharing did not work here. Use Download poster instead."}
 };
 
